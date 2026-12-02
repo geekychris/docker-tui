@@ -17,7 +17,7 @@ func (app *App) refreshContainers() {
 	if app.dockerClient == nil {
 		return
 	}
-	
+
 	containers, err := app.dockerClient.ContainerList(context.Background(), container.ListOptions{All: true})
 	if err != nil {
 		app.showError(fmt.Sprintf("Failed to list containers: %v", err))
@@ -25,7 +25,7 @@ func (app *App) refreshContainers() {
 	}
 
 	app.containerList.Clear()
-	
+
 	// Headers
 	headers := []string{"ID", "Image", "Command", "Created", "Status", "Ports", "Names"}
 	for i, header := range headers {
@@ -39,29 +39,29 @@ func (app *App) refreshContainers() {
 	// Container data
 	for i, container := range containers {
 		row := i + 1
-		
+
 		// Truncate ID to first 12 chars
 		id := container.ID
 		if len(id) > 12 {
 			id = id[:12]
 		}
-		
+
 		// Get first image name
 		image := container.Image
 		if strings.Contains(image, ":") {
 			parts := strings.Split(image, ":")
 			image = parts[0]
 		}
-		
+
 		// Truncate command
 		command := container.Command
 		if len(command) > 30 {
 			command = command[:27] + "..."
 		}
-		
+
 		// Format created time
 		created := time.Unix(container.Created, 0).Format("2006-01-02 15:04")
-		
+
 		// Status with color
 		status := container.Status
 		statusColor := tcell.ColorRed
@@ -70,7 +70,7 @@ func (app *App) refreshContainers() {
 		} else if container.State == "exited" {
 			statusColor = tcell.ColorYellow
 		}
-		
+
 		// Ports
 		ports := ""
 		for _, port := range container.Ports {
@@ -81,13 +81,13 @@ func (app *App) refreshContainers() {
 		if len(ports) > 20 {
 			ports = ports[:17] + "..."
 		}
-		
+
 		// Names
 		names := ""
 		if len(container.Names) > 0 {
 			names = strings.TrimPrefix(container.Names[0], "/")
 		}
-		
+
 		cells := []struct {
 			text  string
 			color tcell.Color
@@ -100,7 +100,7 @@ func (app *App) refreshContainers() {
 			{ports, tcell.ColorWhite},
 			{names, tcell.ColorWhite},
 		}
-		
+
 		for j, cell := range cells {
 			tableCell := tview.NewTableCell(cell.text).
 				SetTextColor(cell.color).
@@ -108,7 +108,7 @@ func (app *App) refreshContainers() {
 			app.containerList.SetCell(row, j, tableCell)
 		}
 	}
-	
+
 	app.containerList.SetTitle(fmt.Sprintf("Containers (%d)", len(containers)))
 	app.app.Draw()
 }
@@ -121,7 +121,7 @@ func (app *App) refreshImages() {
 	}
 
 	app.imageList.Clear()
-	
+
 	// Headers
 	headers := []string{"ID", "Repository", "Tag", "Created", "Size"}
 	for i, header := range headers {
@@ -135,13 +135,13 @@ func (app *App) refreshImages() {
 	// Image data
 	for i, img := range images {
 		row := i + 1
-		
+
 		// Truncate ID
 		id := img.ID
 		if strings.HasPrefix(id, "sha256:") {
 			id = id[7:19] // Remove sha256: prefix and truncate
 		}
-		
+
 		// Parse repository and tag
 		repository := "<none>"
 		tag := "<none>"
@@ -152,15 +152,15 @@ func (app *App) refreshImages() {
 				tag = parts[1]
 			}
 		}
-		
+
 		// Format created time
 		created := time.Unix(img.Created, 0).Format("2006-01-02")
-		
+
 		// Format size
 		size := formatBytes(img.Size)
-		
+
 		cells := []string{id, repository, tag, created, size}
-		
+
 		for j, text := range cells {
 			color := tcell.ColorWhite
 			if j == 1 { // Repository
@@ -168,14 +168,14 @@ func (app *App) refreshImages() {
 			} else if j == 2 { // Tag
 				color = tcell.ColorGreen
 			}
-			
+
 			cell := tview.NewTableCell(text).
 				SetTextColor(color).
 				SetAlign(tview.AlignLeft)
 			app.imageList.SetCell(row, j, cell)
 		}
 	}
-	
+
 	app.imageList.SetTitle(fmt.Sprintf("Images (%d)", len(images)))
 	app.app.Draw()
 }
@@ -235,7 +235,7 @@ func (app *App) removeContainer(containerID string) {
 				app.refreshContainers()
 			}
 		})
-	
+
 	app.pages.AddPage("modal", modal, false, true)
 }
 
@@ -258,14 +258,14 @@ func (app *App) removeImage(imageID string) {
 				app.refreshImages()
 			}
 		})
-	
+
 	app.pages.AddPage("modal", modal, false, true)
 }
 
 func (app *App) showLogs(containerID string) {
 	app.logView.Clear()
 	app.logView.SetTitle(fmt.Sprintf("Logs - %s", containerID[:12]))
-	
+
 	// Get logs
 	logs, err := app.dockerClient.ContainerLogs(context.Background(), containerID, container.LogsOptions{
 		ShowStdout: true,
@@ -278,7 +278,7 @@ func (app *App) showLogs(containerID string) {
 		app.showError(fmt.Sprintf("Failed to get logs: %v", err))
 		return
 	}
-	
+
 	go func() {
 		defer logs.Close()
 		buf := make([]byte, 1024)
@@ -290,13 +290,13 @@ func (app *App) showLogs(containerID string) {
 				}
 				break
 			}
-			
+
 			app.app.QueueUpdateDraw(func() {
 				fmt.Fprint(app.logView, string(buf[:n]))
 			})
 		}
 	}()
-	
+
 	app.switchToLogs()
 }
 
@@ -310,7 +310,7 @@ func (app *App) showContainerDetails(containerID string) {
 		app.showError(fmt.Sprintf("Failed to inspect container: %v", err))
 		return
 	}
-	
+
 	details := fmt.Sprintf(`[yellow]Container Details[white]
 
 ID: %s
@@ -336,11 +336,11 @@ Gateway: %s
 		inspect.NetworkSettings.IPAddress,
 		inspect.NetworkSettings.Gateway,
 	)
-	
+
 	for _, mount := range inspect.Mounts {
 		details += fmt.Sprintf("\n%s -> %s (%s)", mount.Source, mount.Destination, mount.Type)
 	}
-	
+
 	// Environment variables
 	if len(inspect.Config.Env) > 0 {
 		details += "\n\n[yellow]Environment Variables[white]\n"
@@ -348,7 +348,7 @@ Gateway: %s
 			details += fmt.Sprintf("%s\n", env)
 		}
 	}
-	
+
 	app.infoPanel.SetText(details)
 	app.app.Draw()
 }
@@ -359,7 +359,7 @@ func (app *App) showImageDetails(imageID string) {
 		app.showError(fmt.Sprintf("Failed to inspect image: %v", err))
 		return
 	}
-	
+
 	details := fmt.Sprintf(`[yellow]Image Details[white]
 
 ID: %s
@@ -375,11 +375,11 @@ OS: %s
 		inspect.Architecture,
 		inspect.Os,
 	)
-	
+
 	for _, tag := range inspect.RepoTags {
 		details += fmt.Sprintf("\n%s", tag)
 	}
-	
+
 	// Environment variables
 	if len(inspect.Config.Env) > 0 {
 		details += "\n\n[yellow]Environment Variables[white]\n"
@@ -387,13 +387,13 @@ OS: %s
 			details += fmt.Sprintf("%s\n", env)
 		}
 	}
-	
+
 	// Command
 	if len(inspect.Config.Cmd) > 0 {
 		details += "\n\n[yellow]Default Command[white]\n"
 		details += strings.Join(inspect.Config.Cmd, " ")
 	}
-	
+
 	app.infoPanel.SetText(details)
 	app.app.Draw()
 }
@@ -406,7 +406,7 @@ func (app *App) showError(message string) {
 		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
 			app.pages.RemovePage("error")
 		})
-	
+
 	app.pages.AddPage("error", modal, false, true)
 }
 
@@ -418,7 +418,7 @@ func (app *App) showSuccess(message string) {
 		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
 			app.pages.RemovePage("success")
 		})
-	
+
 	app.pages.AddPage("success", modal, false, true)
 }
 

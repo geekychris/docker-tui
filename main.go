@@ -24,7 +24,7 @@ type App struct {
 
 func main() {
 	app := &App{}
-	
+
 	// Initialize Docker client with multiple fallback options
 	var err error
 	app.dockerClient, err = app.createDockerClient()
@@ -47,20 +47,20 @@ func main() {
 func (app *App) initUI() {
 	app.app = tview.NewApplication()
 	app.pages = tview.NewPages()
-	
+
 	// Create main layout
 	app.createMainLayout()
-	
+
 	// Set up global key bindings
 	app.app.SetInputCapture(app.globalKeyHandler)
-	
+
 	app.app.SetRoot(app.pages, true)
 }
 
 func (app *App) createMainLayout() {
 	// Create main flex layout
 	mainFlex := tview.NewFlex().SetDirection(tview.FlexRow)
-	
+
 	// Header
 	header := tview.NewTextView().
 		SetText("Docker TUI - F1: Containers | F2: Images | F3: Logs | q: Quit").
@@ -68,34 +68,34 @@ func (app *App) createMainLayout() {
 		SetTextColor(tcell.ColorWhite).
 		SetBackgroundColor(tcell.ColorBlue)
 	header.SetBorder(true)
-	
+
 	// Content area
 	contentFlex := tview.NewFlex()
-	
+
 	// Left panel - resource lists
 	leftPanel := tview.NewFlex().SetDirection(tview.FlexRow)
-	
+
 	// Container list
 	app.containerList = tview.NewTable().
 		SetBorders(true).
 		SetSelectable(true, false)
 	app.containerList.SetTitle("Containers").SetBorder(true)
-	
+
 	// Image list
 	app.imageList = tview.NewTable().
 		SetBorders(true).
 		SetSelectable(true, false)
 	app.imageList.SetTitle("Images").SetBorder(true)
-	
+
 	// Right panel - details and logs
 	rightPanel := tview.NewFlex().SetDirection(tview.FlexRow)
-	
+
 	// Info panel
 	app.infoPanel = tview.NewTextView().
 		SetDynamicColors(true).
 		SetScrollable(true)
 	app.infoPanel.SetTitle("Details").SetBorder(true)
-	
+
 	// Log view
 	app.logView = tview.NewTextView().
 		SetDynamicColors(true).
@@ -104,24 +104,24 @@ func (app *App) createMainLayout() {
 			app.app.Draw()
 		})
 	app.logView.SetTitle("Logs").SetBorder(true)
-	
+
 	// Assemble layout
 	leftPanel.AddItem(app.containerList, 0, 1, true)
 	rightPanel.AddItem(app.infoPanel, 0, 1, false).
 		AddItem(app.logView, 0, 1, false)
-	
+
 	contentFlex.AddItem(leftPanel, 0, 1, true).
 		AddItem(rightPanel, 0, 1, false)
-	
+
 	mainFlex.AddItem(header, 3, 0, false).
 		AddItem(contentFlex, 0, 1, true)
-	
+
 	app.pages.AddPage("main", mainFlex, true, true)
-	
+
 	// Set initial focus and load data
 	app.currentView = "containers"
 	app.app.SetFocus(app.containerList)
-	
+
 	// Set up container list key bindings
 	app.containerList.SetInputCapture(app.containerKeyHandler)
 	app.imageList.SetInputCapture(app.imageKeyHandler)
@@ -159,9 +159,9 @@ func (app *App) containerKeyHandler(event *tcell.EventKey) *tcell.EventKey {
 	if row == 0 { // Header row
 		return event
 	}
-	
+
 	containerID := app.containerList.GetCell(row, 0).Text
-	
+
 	switch event.Key() {
 	case tcell.KeyRune:
 		switch event.Rune() {
@@ -196,9 +196,9 @@ func (app *App) imageKeyHandler(event *tcell.EventKey) *tcell.EventKey {
 	if row == 0 { // Header row
 		return event
 	}
-	
+
 	imageID := app.imageList.GetCell(row, 0).Text
-	
+
 	switch event.Key() {
 	case tcell.KeyRune:
 		switch event.Rune() {

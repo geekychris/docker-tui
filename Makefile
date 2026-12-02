@@ -7,10 +7,10 @@ BUILD_DIR=./bin
 build: build-tui build-menu
 
 build-tui:
-	go build -o $(BUILD_DIR)/$(TUI_BINARY) main.go docker_ops.go helpers.go
+	go build -o $(BUILD_DIR)/$(TUI_BINARY) .
 
 build-menu:
-	go build -o $(BUILD_DIR)/$(MENU_BINARY) docker-menu.go
+	go build -o $(BUILD_DIR)/$(MENU_BINARY) ./cmd/docker-menu
 
 run: build-menu
 	$(BUILD_DIR)/$(MENU_BINARY)

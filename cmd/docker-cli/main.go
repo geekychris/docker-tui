@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/docker/docker/client"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
+	"github.com/docker/docker/client"
 )
 
 func main() {
@@ -179,7 +179,7 @@ func containerOperations(cli *client.Client, scanner *bufio.Scanner) {
 
 	fmt.Println("Operations:")
 	fmt.Println("  1. Start")
-	fmt.Println("  2. Stop") 
+	fmt.Println("  2. Stop")
 	fmt.Println("  3. Restart")
 	fmt.Println("  4. Remove")
 	fmt.Print("Enter operation: ")
@@ -289,7 +289,7 @@ func execIntoContainer(cli *client.Client, scanner *bufio.Scanner) {
 	for _, shell := range shells {
 		cmd := fmt.Sprintf("docker exec -it %s %s", containerID, shell)
 		fmt.Printf("Trying: %s\n", cmd)
-		
+
 		// This would need to be handled differently in a real implementation
 		// For now, just show the command
 		fmt.Printf("Run this command in another terminal: %s\n", cmd)

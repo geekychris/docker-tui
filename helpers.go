@@ -64,20 +64,20 @@ Press ESC or q to close this help.`
 
 func (app *App) execIntoContainerWithShell(containerID string) {
 	shells := []string{"/bin/bash", "/bin/sh", "/bin/zsh", "/bin/ash"}
-	
+
 	app.app.Suspend(func() {
 		for _, shell := range shells {
 			cmd := exec.Command("docker", "exec", "-it", containerID, shell)
 			cmd.Stdin = os.Stdin
 			cmd.Stdout = os.Stdout
 			cmd.Stderr = os.Stderr
-			
+
 			err := cmd.Run()
 			if err == nil {
 				return // Successfully executed
 			}
 		}
-		
+
 		// If all shells failed, show error
 		fmt.Printf("Failed to exec into container with any shell\\n")
 		fmt.Println("Press Enter to continue...")
@@ -96,6 +96,6 @@ func (app *App) confirmAction(message string, action func()) {
 				action()
 			}
 		})
-	
+
 	app.pages.AddPage("confirm", modal, false, true)
 }
