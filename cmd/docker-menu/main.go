@@ -11,14 +11,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/client"
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
+	"github.com/docker/docker/client"
 )
 
 type DockerTool struct {
-	client *client.Client
+	client  *client.Client
 	scanner *bufio.Scanner
 }
 
@@ -48,8 +48,8 @@ func main() {
 func (t *DockerTool) createDockerClient() (*client.Client, error) {
 	// Try common Docker socket paths for different environments
 	socketPaths := []string{
-		fmt.Sprintf("unix://%s/.rd/docker.sock", os.Getenv("HOME")), // Rancher Desktop
-		"unix:///var/run/docker.sock", // Standard Docker
+		fmt.Sprintf("unix://%s/.rd/docker.sock", os.Getenv("HOME")),             // Rancher Desktop
+		"unix:///var/run/docker.sock",                                           // Standard Docker
 		fmt.Sprintf("unix://%s/.docker/desktop/docker.sock", os.Getenv("HOME")), // Docker Desktop
 	}
 
@@ -220,7 +220,7 @@ func (t *DockerTool) listContainers(includeAll bool) {
 			ports = ports[:12] + "..."
 		}
 
-		fmt.Printf("%-12s %-25s %-20s %s%-11s %-15s %s\n", 
+		fmt.Printf("%-12s %-25s %-20s %s%-11s %-15s %s\n",
 			id, name, img, statusIcon, status, created, ports)
 	}
 	fmt.Println(strings.Repeat("═", 100))
@@ -319,7 +319,7 @@ func (t *DockerTool) containerDetails() {
 	fmt.Printf("Created: %s\n", inspect.Created)
 	fmt.Printf("Started: %s\n", inspect.State.StartedAt)
 	fmt.Printf("IP Address: %s\n", inspect.NetworkSettings.IPAddress)
-	
+
 	if len(inspect.Mounts) > 0 {
 		fmt.Println("\nMounts:")
 		for _, mount := range inspect.Mounts {
@@ -353,7 +353,7 @@ func (t *DockerTool) execContainer() {
 			return
 		}
 	}
-	
+
 	fmt.Println("❌ Failed to exec into container with any shell")
 }
 
@@ -473,7 +473,7 @@ func (t *DockerTool) imageDetails() {
 	fmt.Printf("Size: %s\n", formatBytes(inspect.Size))
 	fmt.Printf("Architecture: %s\n", inspect.Architecture)
 	fmt.Printf("OS: %s\n", inspect.Os)
-	
+
 	if len(inspect.RepoTags) > 0 {
 		fmt.Println("\nTags:")
 		for _, tag := range inspect.RepoTags {
@@ -527,7 +527,7 @@ func (t *DockerTool) logsMenu() {
 		}
 		fmt.Print(string(buf[:n]))
 	}
-	
+
 	if follow {
 		fmt.Println("\n[Press Ctrl+C to stop following logs]")
 	}
@@ -603,7 +603,7 @@ func (t *DockerTool) removeStoppedContainers() {
 		fmt.Printf("❌ Error listing containers: %v\n", err)
 		return
 	}
-	
+
 	// Filter for stopped containers
 	var containers []types.Container
 	for _, c := range allContainers {
